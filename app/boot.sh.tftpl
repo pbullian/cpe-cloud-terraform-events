@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+mkdir -p /opt/lab
+cd /opt/lab
+printf '%s' '${source_b64}' | base64 -d > server.py
+printf '%s' '${api_cert_b64}' | base64 -d > api.pem
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -sha256 \
+  -keyout server.key -out server.pem -subj '/CN=${tier}.lab' \
+  -addext 'subjectAltName=DNS:${tier}.lab%{ if tier == "api" },IP:${api_ip}%{ endif }' \
+  -addext 'extendedKeyUsage=serverAuth'
+# Only the public certificate is exported through the authenticated EC2 console.
+base64 -w48 server.pem | awk '{printf "CPE_TLS_${tier}_%03d:%s\n", NR, $0}' > /dev/console
+printf 'CPE_END_${tier}:%s\n' "$(sha256sum server.pem | cut -d' ' -f1)" > /dev/console
+chmod 0755 /opt/lab
+chmod 0644 server.py server.pem api.pem
+cat > /etc/systemd/system/cpe-report.service <<'UNIT'
+[Unit]
+Description=CPE TLS report service
+After=network-online.target
+Wants=network-online.target
+[Service]
+StateDirectory=cpe-report
+Environment=HOME=/var/lib/cpe-report
+Environment=TIER=${tier} API_IP=${api_ip} BUCKET=${bucket} AWS_REGION=us-east-1 AWS_RETRY_MODE=standard AWS_MAX_ATTEMPTS=2
+ExecStart=/usr/bin/python3 /opt/lab/server.py
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+LoadCredential=server.key:/opt/lab/server.key
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now cpe-report.service

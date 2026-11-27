@@ -8,3 +8,5 @@ crash*.log
 .env
 .aws/
 evidence-local/
+trust/
+__pycache__/

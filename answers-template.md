@@ -1,19 +1,23 @@
-# Compte rendu · Terraform et Sécurité Cloud
+# Sécurité Cloud · Preuves
 
-Identifiant de TP (pseudonyme) :
+Pseudonyme du TP :
 
-| Étape | Ma prédiction | Preuve AWS / Terraform (extrait anonymisé) | Mon interprétation |
+Joindre le schéma indiquant initiateur, destination, port, routes et contrôles aux deux extrémités, y compris les flux retour et les deux frontières TLS.
+
+| Expérience | Prédiction | Extrait observé (anonymisé) | Interprétation |
 |---|---|---|---|
-| Premier plan et propriété des deux ressources | | | |
-| Import et conservation de l’identité de la file | | | |
-| Chiffrement, blocage public et lecture de la révision 1 après la révision 2 | | | |
-| Politique et dépendance nécessaire à la notification | | | |
-| Deux versions reçues et témoin observé pendant … s | | | |
-| Dérive, correction et plan final | | | |
-| Ressources supprimées et méthode de vérification | | | |
+| Import de la file et lecture du plan | | | |
+| Placement EC2, routes, SG et ACL effectifs | | | |
+| TLS, EBS, S3, IMDS et profils | | | |
+| API saine + endpoint fermé, puis autorisation exacte et plan pour l’ouvrir | | | |
+| Deux versions déposées via l’API, ancienne version relue et événements SQS corrélés | | | |
+| Écriture témoin refusée depuis l’API ; témoin écrit depuis le terminal ; observation de la file | | | |
+| Entrée SG retirée seule : live, health, rétablissement | | | |
+| Retour ACL retiré seul : live, health, rétablissement | | | |
+| Plan sans modification et contrôles après destruction | | | |
 
-Joignez un petit schéma S3 → SQS et expliquez les restrictions du principal, de l’action, de la ressource et de la source. Quelle panne provoquerait une erreur dans l’ordre de création ? Que prouve le test négatif ?
+Si deux étudiants partagent la même IP de sortie, que garantit le /32 et que manque-t-il pour identifier un utilisateur ?
 
-Difficulté rencontrée, hypothèse et vérification :
+Que limite la politique de l’endpoint ? Quelles permissions du rôle demeurent indépendantes de ce chemin réseau ? Quelle preuve vous permet de distinguer une panne du proxy d’une panne du stockage ?
 
-Conseil de l’IA que j’ai vérifié ou corrigé (ou décision prise sans IA) :
+Conseil de l’IA mis à l’épreuve (ou hypothèse personnelle) :

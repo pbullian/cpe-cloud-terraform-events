@@ -1,0 +1,14 @@
+locals {
+  api_ip       = cidrhost(aws_subnet.api.cidr_block, 10)
+  api_cert     = "${path.root}/trust/api.pem"
+  server_b64   = filebase64("${path.module}/app/server.py")
+  web_enrolled = fileexists(local.api_cert)
+  api_user_data = templatefile("${path.module}/app/boot.sh.tftpl", {
+    source_b64 = local.server_b64, tier = "api", api_ip = local.api_ip,
+    api_cert_b64 = "", bucket = local.name
+  })
+  web_user_data = templatefile("${path.module}/app/boot.sh.tftpl", {
+    source_b64 = local.server_b64, tier = "web", api_ip = local.api_ip,
+    api_cert_b64 = try(filebase64(local.api_cert), ""), bucket = local.name
+  })
+}
