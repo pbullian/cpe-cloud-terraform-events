@@ -59,7 +59,7 @@ Utilisez **les références de SG** entre instances. Limitez la sortie du SG API
 
 Pour déduire un flux retour, prenez une connexion concrète : le web choisit par exemple le port source 51000 et se connecte à l’API sur 8443. La réponse part de 8443 et arrive sur 51000. Le SG suit cette connexion ; l’ACL examine chaque paquet selon son sens et son **port de destination**. Reportez les deux trajets sur votre schéma.
 
-Préparez un moyen réversible d’omettre **une règle à la fois** : l’entrée 8443 depuis le SG web, puis le retour TCP de l’API vers les ports éphémères du sous-réseau web. Notez ce qui, selon vous, restera accessible dans chaque cas.
+Repérez dans votre HCL deux règles pour la phase 6 : l’entrée TCP 8443 du SG de l’API et la sortie TCP de l’ACL privée vers les ports 1024–65535 du sous-réseau web.
 
 ## 4 · Déployer et authentifier les deux instances — 55 min
 
@@ -116,14 +116,36 @@ Lisez cette déclaration comme une phrase : « Sur cet endpoint, autoriser la le
 - Appelez `bash scripts/request.sh control 3`. L’API tente la même opération sur `control/review.json` ; attendez **403**. Depuis votre terminal, écrivez un JSON fictif sur **cette même clé** avec `aws s3api put-object`. Vérifiez le filtre de notification et observez SQS pendant 30 secondes après les deux événements attendus. Expliquez pourquoi l’écriture et la notification ont ici des conditions différentes.
 - Relevez le profil par instance, les options IMDS, le chiffrement EBS et S3, et l’absence d’IPv4 publique sur l’API. Montrez qu’une connexion sans le certificat de confiance échoue. Remettez uniquement des extraits anonymisés.
 
-## 6 · Isoler deux pannes, restaurer et nettoyer — 70 min
+<a id="point-6"></a>
+## 6 · Tester l’aller et le retour, puis nettoyer — 70 min
 
-Pour chaque expérience, partez d’un système sain. Prédisez, changez **un seul contrôle** via Terraform et vérifiez que le plan conserve les instances. Comparez `live` et `health`, puis restaurez la règle et retestez avant la seconde expérience.
+### Deux commandes pour observer la panne
 
-1. Retirez l’entrée 8443 depuis le SG web sur l’API.
-2. En gardant les SG corrects, retirez **uniquement** l’autorisation de retour vers les ports éphémères du web dans l’ACL privée.
+```bash
+bash scripts/request.sh live     # Le serveur web peut-il me répondre ?
+bash scripts/request.sh health   # Le web peut-il obtenir une réponse de l’API ?
+```
 
-Dans chaque cas, le web reste vivant (200), l’appel à l’API échoue (502 produit par le web), puis `health` revient à 200. Montrez quelle règle a changé et expliquez pourquoi deux causes différentes produisent le même symptôme. Attendez la fin de chaque apply : dans le Learner Lab, la recréation d’une règle ACL peut prendre plusieurs minutes. Terminez par un plan sans modification. Une règle SG est stateful ; une ACL s’évalue dans les deux sens.
+Commencez avec **200 aux deux commandes**. Si `health` échoue déjà, revenez à la phase 4 avant de modifier les règles.
+
+### Deux essais, une règle à la fois
+
+| Essai | Changement temporaire dans votre code Terraform | Ce que vous testez |
+|---|---|---|
+| **1 · Bloquer l’aller** | Dans le **SG de l’API**, retirez la règle **entrante TCP 8443** qui autorise le SG du web. | Le web tente d’ouvrir une connexion ; le SG bloque son arrivée à l’API. |
+| **2 · Bloquer le retour** | Avec le SG rétabli, retirez de l’**ACL du sous-réseau privé** la règle **sortante TCP 1024–65535** vers le sous-réseau web. | Le premier paquet peut arriver à l’API. Son paquet de réponse doit repartir vers le port choisi par le web, par exemple **51000**. L’ACL bloque ce retour. |
+
+Pour chaque ligne du tableau :
+
+1. Commentez uniquement le bloc HCL de la règle indiquée, puis lancez `terraform apply`. Avant de confirmer, vérifiez que le plan retire **une règle** et conserve les deux EC2.
+2. Relancez les deux commandes. Résultat attendu : **`live` → 200**, **`health` → 502**. C’est le web qui renvoie 502 après avoir attendu l’API.
+3. Décommentez la règle, relancez `terraform apply` et attendez la fin. Vérifiez que **les deux commandes reviennent à 200** avant de poursuivre.
+
+Dans le rendu, notez les codes observés et indiquez quel trajet était bloqué dans chaque essai : **web → API** ou **API → web**. Une fois les deux règles rétablies, `terraform plan` doit afficher `No changes`.
+
+### Nettoyer le lab
+
+Après avoir sauvegardé vos observations, supprimez les données de test, les ressources gérées par Terraform, puis le bucket créé au départ :
 
 ```bash
 B=$(terraform output -raw bucket_name)

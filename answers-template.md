@@ -12,8 +12,8 @@ Joindre le schéma indiquant initiateur, destination, port, routes et contrôles
 | API saine + endpoint fermé, puis autorisation exacte et plan pour l’ouvrir | | | |
 | Deux versions déposées via l’API, ancienne version relue et événements SQS corrélés | | | |
 | Écriture témoin refusée depuis l’API ; témoin écrit depuis le terminal ; observation de la file | | | |
-| Entrée SG retirée seule : live, health, rétablissement | | | |
-| Retour ACL retiré seul : live, health, rétablissement | | | |
+| Essai 1 · SG : codes live/health sans la règle, puis après restauration ; trajet bloqué | | | |
+| Essai 2 · ACL : codes live/health sans la règle, puis après restauration ; trajet bloqué | | | |
 | Plan sans modification et contrôles après destruction | | | |
 
 Si deux étudiants partagent la même IP de sortie, que garantit le /32 et que manque-t-il pour identifier un utilisateur ?
