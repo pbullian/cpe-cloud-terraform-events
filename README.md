@@ -24,7 +24,7 @@ export B=$(terraform output -raw bucket_name)
 export Q=$(aws sqs get-queue-url --queue-name "$B" --query QueueUrl --output text)
 ```
 
-Le script crée uniquement le bucket et la file, comme une transmission entre équipes. Le starter calcule leur nom et expose celui du bucket. Examinez `main.tf`, `terraform state list` et le premier plan. **Question :** les deux objets existent dans AWS. Lesquels Terraform pourrait-il déjà modifier ou supprimer ? Pourquoi ?
+Le script prépare un bucket privé et une file standard existante, comme si une autre équipe vous confiait son infrastructure. Le starter calcule leur nom et expose celui du bucket. Examinez `main.tf`, `terraform state list` et le premier plan. **Question :** les deux objets existent dans AWS. Lesquels Terraform pourrait-il déjà modifier ou supprimer ? Pourquoi ?
 
 Si votre session expire, redémarrez le Learner Lab, renouvelez les identifiants et reprenez **dans le même répertoire**, avec le même état, le même identifiant et la même région. Réexportez les variables et relancez `terraform init` si le cache temporaire a disparu. Sautez le script de préparation lors d’une reprise.
 
