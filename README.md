@@ -28,19 +28,42 @@ cd cpe-cloud-terraform-events
 **Pour Terraform, choisissez une option.**
 
 - **Installation locale ou CloudShell** — utilisez Terraform 1.5 ou ultérieur. Vérifiez avec `terraform version`. Le TP a été testé avec la version 1.15.4. [Installer Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
-- **Docker sur votre machine** — démarrez Docker Engine ou Docker Desktop (avec intégration WSL2 sous Windows). Dans le Learner Lab, ouvrez *AWS Details → AWS CLI* et copiez le bloc complet `[default]`, jeton de session compris, dans un fichier privé **dédié au TP**, par exemple `~/.aws/cpe-learner-lab`, en dehors du dépôt. Puis lancez ces commandes dans le terminal du projet.
+- **Docker sur votre machine** — démarrez Docker Engine ou Docker Desktop (avec intégration WSL2 sous Windows), puis suivez les étapes ci-dessous.
+
+### Démarrer Terraform avec Docker
+
+**1. Lancez votre premier conteneur.** Depuis le dossier cloné, téléchargez l’image Terraform et utilisez-la pour vérifier le format des fichiers du TP.
+
+```bash
+docker pull hashicorp/terraform:1.15.4
+docker run --rm --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD,target=/work,readonly" \
+  --workdir /work hashicorp/terraform:1.15.4 fmt -check -diff
+```
+
+Votre éditeur ouvre les fichiers sur votre machine. Le conteneur voit ces mêmes fichiers dans `/work`. Ce premier contrôle les lit en lecture seule. Sur le dépôt fraîchement cloné, la commande réussit sans rien afficher. Docker supprime le conteneur à la fin grâce à `--rm` et votre dossier reste en place.
+
+**2. Préparez l’accès au Learner Lab.** Ouvrez *AWS Details → AWS CLI* et copiez le bloc complet `[default]`, jeton de session compris, dans un fichier privé dédié au TP, par exemple `~/.aws/cpe-learner-lab`, en dehors du dépôt.
 
 ```bash
 export AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws/cpe-learner-lab"
 export AWS_PROFILE=default
 chmod 600 "$AWS_SHARED_CREDENTIALS_FILE"
+```
+
+**3. Activez le lanceur pour la suite du TP.** Gardez le même terminal, à la racine du projet.
+
+```bash
 export PATH="$PWD/scripts/docker-bin:$PATH"
+command -v terraform
 terraform version
 ```
 
-Avec Docker, continuez à écrire et à enregistrer vos fichiers sur votre machine. La commande `terraform` et les scripts du TP utilisent le même dossier, monté dans le conteneur sous `/work`. Vos modifications, plans, certificats et état restent disponibles entre deux commandes. Le fichier d’identifiants du lab est monté en lecture seule. Gardez le même terminal et le même dossier pour tout le TP. Si la session du lab expire, actualisez le bloc dans le même fichier. [Dossiers partagés avec Docker](https://docs.docker.com/engine/storage/bind-mounts/)
+La première commande de vérification doit afficher un chemin qui se termine par `/scripts/docker-bin/terraform`. Ce lanceur exécute `docker run` à chaque appel à Terraform, y compris depuis les scripts du TP. Il monte le projet en lecture-écriture pour conserver les plans et l’état sur votre machine, et les identifiants en lecture seule. Si votre session AWS expire, actualisez le bloc dans le même fichier. [Voir le lanceur](scripts/docker-bin/terraform) · [Dossiers partagés avec Docker](https://docs.docker.com/engine/storage/bind-mounts/)
 
-**Pour les deux options**, activez votre session du Learner Lab et vérifiez votre identité avant de préparer les ressources. Dans CloudShell, le répertoire temporaire ci-dessous laisse le cache du fournisseur hors du dossier personnel. Le lanceur Docker conserve son cache dans le dossier local `.terraform/`.
+### Lancer le TP avec Terraform local ou Docker
+
+Activez votre session du Learner Lab et vérifiez votre identité avant de préparer les ressources. Dans CloudShell, le répertoire temporaire ci-dessous laisse le cache du fournisseur hors du dossier personnel. Le lanceur Docker conserve son cache dans le dossier local `.terraform/`.
 
 ```bash
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=''
