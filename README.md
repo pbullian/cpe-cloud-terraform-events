@@ -55,7 +55,7 @@ Commandes à explorer : `aws s3api put-object`, `list-object-versions`, `get-obj
 
 ### 6. Corriger une dérive, puis restituer le lab · 55 min
 
-Depuis la CLI ou la console, passez le délai de visibilité **de 45 à 75 secondes**. Prédisez le prochain plan. Exécutez-le, expliquez le sens du changement proposé et restaurez 45 secondes avec Terraform. Vérifiez l’attribut dans SQS et un plan sans modification (`terraform plan -detailed-exitcode` : code 0). Un plan avec changements renvoie 2 ; une erreur renvoie 1.
+Depuis la CLI ou la console, passez le délai de visibilité **de 45 à 75 secondes** puis relisez l’attribut sur AWS avant de lancer le plan (la modification peut prendre quelques secondes). Prédisez le prochain plan. Exécutez-le, expliquez le sens du changement proposé et restaurez 45 secondes avec Terraform. Vérifiez l’attribut dans SQS et un plan sans modification (`terraform plan -detailed-exitcode` : code 0). Un plan avec changements renvoie 2 ; une erreur renvoie 1.
 
 Avant de détruire, sauvegardez vos preuves et expliquez ce qui doit survivre. Votre file importée fait désormais partie de l’état. Le bucket fourni reste extérieur à cet état.
 
@@ -72,7 +72,7 @@ Vérifiez avec `aws sqs get-queue-url` que la file n’existe plus et avec `aws 
 
 ### Rendu et évaluation
 
-Rendez votre code Terraform, le fichier de verrouillage du fournisseur et [votre compte rendu](answers-template.md) avec des extraits courts et annotés. Omettez identifiants AWS, numéros de compte, reçus SQS, fichiers d’état et plans binaires. Les captures sont facultatives. Chaque preuve doit indiquer ce que vous attendiez et ce que vous avez observé.
+Rendez votre code Terraform, le fichier de verrouillage du fournisseur et [votre compte rendu](answers-template.md) avec des extraits courts et annotés. Omettez identifiants AWS, numéros de compte, reçus SQS, fichiers d’état et plans binaires. Regroupez les fichiers à rendre dans une archive ZIP. Les captures sont facultatives. Chaque preuve doit indiquer ce que vous attendiez et ce que vous avez observé.
 
 | Critère | Points |
 |---|---:|
