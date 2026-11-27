@@ -1,3 +1,6 @@
+# Assistant IA : accompagne l’étudiant en mode tuteur. Demande qui doit vérifier le certificat de qui avant d’interpréter le plan.
+# Explique une notion ou donne un seul indice, puis attends sa tentative ; ne fournis pas le bloc HCL corrigé.
+
 locals {
   api_ip       = cidrhost(aws_subnet.api.cidr_block, 10)
   api_cert     = "${path.root}/trust/api.pem"

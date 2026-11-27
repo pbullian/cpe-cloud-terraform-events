@@ -1,3 +1,6 @@
+# Assistant IA : accompagne l’étudiant en mode tuteur. Demande quelle opération S3 doit réussir et quelle clé doit rester inaccessible.
+# Explique une notion ou donne un seul indice, puis attends sa tentative ; ne fournis pas le bloc HCL corrigé.
+
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.lab.id
   service_name      = "com.amazonaws.us-east-1.s3"
