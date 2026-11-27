@@ -18,11 +18,31 @@ Ce TP se réalise individuellement après le cours Foundations. Utilisez le Lear
 
 ## 1 · Lire le starter et lancer la reprise de l’existant
 
-Prérequis : Bash, Git, AWS CLI v2, Terraform 1.5+ (validé avec 1.15.4), Python 3, curl et OpenSSL. Utilisez un terminal qui peut joindre une IPv4 publique en HTTPS. Gardez le dépôt et l’état dans un répertoire privé persistant. Dans CloudShell, placez le cache temporaire du fournisseur hors du répertoire personnel.
+**Sur votre machine**, utilisez Bash (Linux, macOS ou WSL2 sous Windows), Git, AWS CLI v2, Python 3, curl et OpenSSL. Prévoyez un terminal qui peut joindre une IPv4 publique en HTTPS. Clonez le projet dans un dossier privé et ouvrez ce dossier dans votre éditeur.
 
 ```bash
 git clone https://github.com/pbullian/cpe-cloud-terraform-events.git
 cd cpe-cloud-terraform-events
+```
+
+**Pour Terraform, choisissez une option.**
+
+- **Installation locale ou CloudShell** — utilisez Terraform 1.5 ou ultérieur. Vérifiez avec `terraform version`. Le TP a été testé avec la version 1.15.4. [Installer Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
+- **Docker sur votre machine** — démarrez Docker Engine ou Docker Desktop (avec intégration WSL2 sous Windows). Dans le Learner Lab, ouvrez *AWS Details → AWS CLI* et copiez le bloc complet `[default]`, jeton de session compris, dans un fichier privé **dédié au TP**, par exemple `~/.aws/cpe-learner-lab`, en dehors du dépôt. Puis lancez ces commandes dans le terminal du projet.
+
+```bash
+export AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws/cpe-learner-lab"
+export AWS_PROFILE=default
+chmod 600 "$AWS_SHARED_CREDENTIALS_FILE"
+export PATH="$PWD/scripts/docker-bin:$PATH"
+terraform version
+```
+
+Avec Docker, continuez à écrire et à enregistrer vos fichiers sur votre machine. La commande `terraform` et les scripts du TP utilisent le même dossier, monté dans le conteneur sous `/work`. Vos modifications, plans, certificats et état restent disponibles entre deux commandes. Le fichier d’identifiants du lab est monté en lecture seule. Gardez le même terminal et le même dossier pour tout le TP. Si la session du lab expire, actualisez le bloc dans le même fichier. [Dossiers partagés avec Docker](https://docs.docker.com/engine/storage/bind-mounts/)
+
+**Pour les deux options**, activez votre session du Learner Lab et vérifiez votre identité avant de préparer les ressources. Dans CloudShell, le répertoire temporaire ci-dessous laisse le cache du fournisseur hors du dossier personnel. Le lanceur Docker conserve son cache dans le dossier local `.terraform/`.
+
+```bash
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=''
 export TF_VAR_lab_id=moncode   # 3 à 12 lettres minuscules/chiffres, choisissez votre propre code
 export TF_VAR_operator_cidr="$(curl --noproxy '*' -4fsS https://checkip.amazonaws.com)/32"

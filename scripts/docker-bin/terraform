@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run from the project root. Host-side lab scripts find this executable on PATH.
+set -euo pipefail
+
+args=(--rm -i --user "$(id -u):$(id -g)" --workdir /work
+      --mount "type=bind,source=$PWD,target=/work"
+      -e HOME=/tmp -e TF_DATA_DIR=/work/.terraform
+      -e AWS_REGION -e AWS_DEFAULT_REGION -e TF_VAR_lab_id -e TF_VAR_operator_cidr)
+if [[ -t 0 && -t 1 ]]; then
+  args+=(-t)
+fi
+if [[ -n ${AWS_SHARED_CREDENTIALS_FILE:-} ]]; then
+  args+=(--mount "type=bind,source=$AWS_SHARED_CREDENTIALS_FILE,target=/tmp/lab-credentials,readonly"
+         -e AWS_SHARED_CREDENTIALS_FILE=/tmp/lab-credentials -e AWS_PROFILE)
+fi
+exec docker run "${args[@]}" hashicorp/terraform:1.15.4 "$@"
